@@ -1,18 +1,5 @@
 # AvanziZero
 
-<div align="center">
-  <img src="flutter_app/assets/images/logo.png" alt="AvanziZero Logo" width="160" height="160" onerror="this.style.display='none'"/>
-  <h3>Offline-First Shared Pantry &amp; On-Device AI Food Waste Reduction Platform</h3>
-
-  [![Flutter](https://img.shields.io/badge/Flutter-3.x-02569B?logo=flutter&logoColor=white)](https://flutter.dev/)
-  [![Dart](https://img.shields.io/badge/Dart-%3E%3D3.0.0-0175C2?logo=dart&logoColor=white)](https://dart.dev/)
-  [![Firebase](https://img.shields.io/badge/Firebase-Auth%20%7C%20Firestore%20%7C%20Functions-FFCA28?logo=firebase&logoColor=black)](https://firebase.google.com/)
-  [![TensorFlow Lite](https://img.shields.io/badge/TFLite-DistilBERT%20NER-FF6F00?logo=tensorflow&logoColor=white)](https://www.tensorflow.org/lite)
-  [![Python](https://img.shields.io/badge/Python-ML%20Pipeline-3776AB?logo=python&logoColor=white)](https://www.python.org/)
-</div>
-
----
-
 ## Overview
 
 **AvanziZero** is a cross-platform mobile application built with Flutter to solve household food waste, duplicate grocery purchases, and shared pantry coordination for roommates, off-site university students, and families.
@@ -38,49 +25,6 @@ Rather than acting as a passive checklist, AvanziZero combines **real-time multi
 - **Zero-Waste Recipe Matching**: Queries a local SQLite catalog (`recipes_catalog.db`) to surface recipes that maximize usage of in-stock and soon-to-expire ingredients, with optional background catalog updates via Firebase Storage.
 - **Expiration Tracking & Local Reminders**: Tracks per-batch expiration dates, highlights urgency levels, and schedules daily local notifications (`flutter_local_notifications` + timezone support).
 - **Nearby Supermarket Discovery**: Uses device geolocation and the OpenStreetMap Overpass API to locate supermarkets within a 5 km radius.
-
----
-
-## Architecture & Repository Structure
-
-```mermaid
-flowchart LR
-    UI["Flutter App (Offline-First UI)"] --> Auth["Firebase Auth"]
-    UI --> FS["Cloud Firestore (Real-Time + Local Cache)"]
-    UI --> OCR["ML Kit OCR + WordPiece Tokenizer"]
-    OCR --> TFL["TFLite DistilBERT NER"]
-    OCR -. "Fallback" .-> Parser["LocalReceiptParser"]
-    UI --> Predict["SmartPantryAI (Time-Decay Forecasting)"]
-    UI --> SQLite["SQLite Recipe Catalog"]
-    UI --> OSM["OpenStreetMap Overpass API"]
-    ML["ml_pipeline/ (PyTorch -> TF -> INT8 TFLite)"] -. "Exports model" .-> TFL
-    PyDB["scripts/build_recipe_db.py"] -. "Generates" .-> SQLite
-```
-
-```text
-AvanziZero/
-├── flutter_app/                 # Cross-platform Flutter client (Android, iOS, Web, Desktop)
-│   ├── lib/
-│   │   ├── models/              # AppState, ItemModel, UserModel
-│   │   ├── screens/             # Auth, Home, Pantry, Shopping, Recipes, Admin, Group Setup
-│   │   ├── services/            # Firebase, Auth, Notifications, Supermarkets, Recipe Harvesting
-│   │   │   └── ia/              # AIScannerService, WordPieceTokenizer, LocalReceiptParser,
-│   │   │                        # SmartPantryAI, LocalPredictiveModel, RecipeMatcherService
-│   │   ├── theme/               # Material 3 theming & palette
-│   │   └── widgets/             # Reusable UI components & scanner/map modals
-│   ├── assets/
-│   │   ├── ai_models/           # WordPiece vocab.txt (and optional TFLite model)
-│   │   ├── db/                  # Pre-built SQLite recipe catalog (recipes_catalog.db)
-│   │   └── images/              # Application branding assets
-│   └── test/                    # Flutter widget tests
-├── ml_pipeline/                 # Receipt NER dataset generation, PyTorch training & TFLite export
-├── scripts/                     # Utility scripts (SQLite recipe database builder)
-├── functions/                   # Firebase Cloud Functions (Node.js 18 scaffold)
-├── documentazione/              # UX research, contextual inquiry, RAD, and survey analysis
-├── firebase.json                # Root Firebase configuration (Firestore & Functions)
-├── firestore.rules              # Cloud Firestore security rules
-└── firestore.indexes.json       # Cloud Firestore composite indexes
-```
 
 ---
 
